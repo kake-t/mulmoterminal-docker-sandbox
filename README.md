@@ -6,6 +6,7 @@ Windows の PowerShell から、プロジェクトごとに Docker Sandboxes（`
 
 - Docker Sandboxes にログインし、ローカルの v3 kit をビルドできる状態にします。
 - 初回ビルドと起動時のバージョン確認にはネットワーク接続が必要です。
+- kit のビルド時に kernel.org から Git の最新安定版を取得し、SHA-256 を照合してインストールします。既存の Sandbox やビルド済みイメージを再利用する場合、Git は更新されません。
 - このリポジトリは `kit` と `scripts` の配置を保ったまま保存してください。
 
 ## 起動
