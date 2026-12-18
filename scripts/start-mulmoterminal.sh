@@ -16,7 +16,7 @@ latest=$(npm view mulmoterminal@latest version --prefer-online --fetch-retries=1
 [[ "$latest" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] || exit 1
 ready() { curl --max-time 2 -fsS http://127.0.0.1:54567/ >/dev/null 2>&1; }
 if ready; then
-  if [[ $(cat "$state/version" 2>/dev/null) == "$latest" && -f "$state/flat-worktrees" ]]; then
+  if [[ $(cat "$state/version" 2>/dev/null) == "$latest" && -f "$state/sibling-worktrees" ]]; then
     echo "MulmoTerminal $latest is already running"
     exit 0
   fi
@@ -28,22 +28,19 @@ if [[ "${installed##* }" != "$latest" ]]; then
   npm install --prefix "$HOME/.local" -g "mulmoterminal@$latest"
   hash -r
 fi
-# Redirect only this repository's managed root, leaving the task name directly below .worktrees.
-target="$PWD/.worktrees"
+# Match VS Code's sibling directory. Never create an unmounted fallback.
+target="${PWD}.worktrees"
+[[ -d "$target" && -w "$target" && ! -L "$target" ]] || {
+  echo "Missing writable worktree directory: $target" >&2
+  exit 1
+}
 base="${MULMOTERMINAL_HOME:-$HOME/.mulmoterminal}/worktrees"
 repo="$PWD"
 if git rev-parse --show-toplevel >/dev/null 2>&1; then
   listing=$(git worktree list --porcelain)
   repo=${listing%%$'\n'*}
   repo=${repo#worktree }
-  if ! git check-ignore -q .worktrees/; then
-    exclude=$(git rev-parse --git-path info/exclude)
-    mkdir -p "$(dirname "$exclude")"
-    printf '\n/%s.worktrees/\n' "$(git rev-parse --show-prefix)" >>"$exclude"
-  fi
 fi
-[[ ! -L "$target" ]] || { echo "Unexpected link: $target" >&2; exit 1; }
-mkdir -p "$target"
 # Replace only the previous layout's known symlink, never its contents.
 if [[ -L "$base" ]]; then
   [[ $(readlink "$base") == "$target" ]] || { echo "Unexpected link: $base" >&2; exit 1; }
@@ -65,7 +62,7 @@ else
   fi
   ln -sT "$target" "$link"
 fi
-touch "$state/flat-worktrees"
+touch "$state/sibling-worktrees"
 export MULMOTERMINAL_HOST=0.0.0.0
 nohup setsid mulmoterminal --port 54567 </dev/null >"$state/server.log" 2>&1 9>&- &
 for attempt in {1..60}; do

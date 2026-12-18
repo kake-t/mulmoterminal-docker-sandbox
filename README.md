@@ -40,7 +40,9 @@ Set-Location 'C:\workspace\my-app'
 sbx secret set github --sandbox 'my-app'
 ```
 
-MulmoTerminal で作成した Git ワークツリーは、プロジェクト内の `.worktrees/<タスク名>/` に保存されます。ワークツリーの Git 操作は Sandbox 内で行ってください。
+MulmoTerminal で作成した Git ワークツリーは VS Code と同じ兄弟ディレクトリに保存されます。例えば `C:\workspace\my-app` のタスク `fix-login` は `C:\workspace\my-app.worktrees\fix-login` に作成されます。起動時に格納先を用意し、プロジェクトと格納先を個別に書き込み可能な状態で共有します。既存の格納先も共有対象です。
+
+旧構成の Sandbox は追加マウントがないため再作成が必要です。Sandbox 内の作業を保存してから再作成してください。旧 `.worktrees` の内容は自動移動しません。Git の管理情報には環境固有の絶対パスが含まれる場合があるため、Git 操作は作成した環境で行ってください。
 
 ## 停止と再起動
 
