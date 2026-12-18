@@ -6,6 +6,9 @@ mkdir -p "$state"
 exec 9>"$state/lock"
 flock -w 120 9
 export PATH="$HOME/.local/bin:/usr/local/bin:$PATH"
+if ! git config --global --get core.pager >/dev/null; then
+  git config --global core.pager cat
+fi
 for tool in uv codex claude mulmoterminal; do
   command -v "$tool" >/dev/null || { echo "Missing $tool. Check the sandbox kit." >&2; exit 1; }
 done
