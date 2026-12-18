@@ -1,8 +1,53 @@
 ---
 name: mulmoterminal-docker-sandbox
 description: >
-  Docker Sandboxes（sbx）上にMulmoTerminalを導入し、
-  複数のAIエージェントを並列実行できる開発環境を構築する。
-  Sandboxの作成、依存関係のインストール、
-  ポート転送、起動、接続、停止を管理する。
+  Windows の Docker Sandboxes（sbx）で最新版の MulmoTerminal、uv、Codex、
+  Claude Code が使えるプロジェクト別の開発環境を起動、接続、停止する。
 ---
+
+# MulmoTerminal Docker Sandbox
+
+PowerShell の現在位置を対象プロジェクトのルートに保つ。
+スキルが別の場所にある場合は、以下の `.\scripts` をこの SKILL.md に隣接する
+`scripts` の絶対パスに置き換え、呼び出し演算子 `&` で実行する。
+プロジェクトは書き込み可能な状態で共有される。
+
+## 起動
+
+Docker Sandboxes にログインし、ローカルの v3 kit ビルドが使えることを確認する。
+初回は [kit/kit.dockerfile](kit/kit.dockerfile) を sbx がビルドする。
+ビルドと起動時の最新版確認にはネットワーク接続が必要。
+
+```powershell
+# 自動操作では対話入力を待たずに起動する
+.\scripts\run_sbx.ps1 -Detach
+
+# Claude Code（既定）
+.\scripts\run_sbx.ps1
+
+# Codex
+.\scripts\run_sbx.ps1 -Agent codex
+```
+
+Sandbox 名には現在のフォルダ名を使う。
+新規作成時も再利用時も `-Agent` を省略すると Claude Code で開く。
+作成時と異なるエージェントを使う場合は同じ環境でその CLI を起動する。
+認証は各 CLI の案内に従う。-Detach は対話用 CLI を開かない。
+
+起動成功後に [MulmoTerminal](http://127.0.0.1:54567/) を案内する。
+ホストのポート 54567 は一度に一つのプロジェクトだけが利用できる。
+
+## 別ターミナルからの接続と停止
+
+同じプロジェクトで実行する。停止すると実行中のセッションも終了する。
+
+```powershell
+.\scripts\attach_sbx.ps1
+# 作業終了後
+.\scripts\stop_sbx.ps1
+```
+
+同名の別プロジェクトやポートの競合は `sbx ls --json` と `sbx inspect <名前>` で調べる。
+既存環境を自動削除しない。起動ログは Sandbox 内の
+`~/.local/state/mulmo-sbx/server.log` にある。
+稼働中に新版が出た場合は作業を保存して停止し、再度起動する。
